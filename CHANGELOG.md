@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 — 2026-12-15
+
+- Notices and emails show a comment's words as plain text: Markdown link, emphasis and code marks are dropped, their words kept.
+- A reaction's notice carries no words; the emoji is in its headline.
+
 ## 0.1.0 — 2026-12-15
 
 First release.

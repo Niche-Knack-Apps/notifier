@@ -287,7 +287,9 @@ impl App {
             (Some(_), true, false) => "comment",
             (Some(_), false, _) => "mention",
         };
-        let words = if answers {
+        let words = if kind == "reaction" {
+            String::new() // the emoji says it all
+        } else if answers {
             page::comment_words(&fetched.text, html)
         } else {
             page::mention_words(&fetched.text, &target, html)

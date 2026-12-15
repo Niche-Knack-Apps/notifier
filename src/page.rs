@@ -1,7 +1,7 @@
 //! Reading and editing Markdown pages: front matter, the `comments` list, links, and the words a
 //! notice shows (SPEC.md §1-3).
 
-use pulldown_cmark::{Event, Parser, Tag};
+use pulldown_cmark::{Event, Parser, Tag, TagEnd};
 use url::Url;
 
 /// The most characters of a comment's words a notice carries.
@@ -409,6 +409,8 @@ pub fn comment_words(text: &str, html: bool) -> String {
     let paragraphs: Vec<String> = paragraphs(&body)
         .into_iter()
         .skip_while(|p| p.starts_with("Replying to ") || p.starts_with("# "))
+        .map(|p| if html { p } else { plain(&p) })
+        .filter(|p| !p.is_empty())
         .collect();
     cut(&paragraphs.join("\n\n"), WORDS)
 }
@@ -436,7 +438,28 @@ pub fn mention_words(text: &str, target: &Url, html: bool) -> String {
     } else {
         list[at.saturating_sub(2)..at].to_vec()
     };
+    let picked: Vec<String> = picked
+        .into_iter()
+        .map(|p| if html { p } else { plain(&p) })
+        .filter(|p| !p.is_empty())
+        .collect();
     cut(&picked.join("\n\n"), WORDS)
+}
+
+/// Markdown as plain text, for emails and notices: the marks for links, emphasis and code are dropped
+/// and their words kept.
+fn plain(markdown: &str) -> String {
+    let mut out = String::new();
+    for event in Parser::new(markdown) {
+        match event {
+            Event::Text(t) | Event::Code(t) => out.push_str(&t),
+            Event::SoftBreak => out.push(' '),
+            Event::HardBreak
+            | Event::End(TagEnd::Item | TagEnd::Heading(_) | TagEnd::CodeBlock) => out.push('\n'),
+            _ => {}
+        }
+    }
+    out.trim().to_string()
 }
 
 fn strip_link_text(paragraph: &str) -> String {
@@ -712,6 +735,11 @@ mod tests {
     fn comment_words_drop_the_replying_to_line() {
         let page = "---\ninReplyTo: \"https://ann.example/a.md\"\n---\n\nReplying to [A](https://ann.example/a.md)\n\nMe too!\n";
         assert_eq!(comment_words(page, false), "Me too!");
+        let marked = "Replying to [A](https://ann.example/a.md)\n\nI **really** liked [this part](https://ann.example/a.md#two) and `code`.\n\n- one\n- two\n";
+        assert_eq!(
+            comment_words(marked, false),
+            "I really liked this part and code.\n\none\ntwo"
+        );
     }
 
     #[test]
