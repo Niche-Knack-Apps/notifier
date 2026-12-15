@@ -1,0 +1,32 @@
+[package]
+name = "notifier"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+argon2 = "0.6.0"
+axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "form", "json", "query"] }
+hex = "0.4.3"
+hickory-resolver = { version = "0.26.4", default-features = false, features = ["tokio", "system-config"] }
+lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "webpki-roots", "hostname"] }
+pulldown-cmark = { version = "0.13.6", default-features = false }
+rand = "0.10.5"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "charset"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "std", "tls12"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+time = { version = "0.3.55", features = ["formatting", "macros", "parsing"] }
+tokio = { version = "1.54.2", features = ["rt-multi-thread", "macros", "net", "time", "fs", "signal", "sync", "process", "io-util"] }
+url = "2.5.9"
+
+[dev-dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "form", "json"] }
+tempfile = "3.27.0"
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
